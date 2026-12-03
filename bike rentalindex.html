@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Rental Calculator - Loan & Installment Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Smooth view transition animation */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Pop animation for checkmark/cross */
+        .pop-in {
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        /* Hide number input arrows for cleaner look */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateToBrands()">
+                <div class="bg-blue-600 p-2 rounded-xl shadow-inner">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                        <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 6h2l3 8.5M9 17.5l3-6.5h4M9 17.5L6.5 11H11"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Bike Rental Calculator</h1>
+                    <p class="text-xs text-slate-400">Installment & Eligibility Checker</p>
+                </div>
+            </div>
+            <!-- Breadcrumb / Step Indicator -->
+            <div id="breadcrumb" class="text-xs sm:text-sm font-medium text-slate-300 bg-slate-800 px-3 py-1.5 rounded-lg">
+                Step 1: Select Brand
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 hidden">
+        <div id="toast-box" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center space-x-3 text-sm font-medium">
+            <span id="toast-message"></span>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+        <!-- ========================================================= -->
+        <!-- PAGE 1: BRAND SELECTION VIEW (4 BOXES)                    -->
+        <!-- ========================================================= -->
+        <section id="view-brands" class="fade-in">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-800">Select Motorcycle Brand</h2>
+                <p class="text-slate-500 mt-1 text-sm sm:text-base">Choose a brand below to view available bike models</p>
+            </div>
+
+            <!-- 4 Brand Boxes Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 max-w-3xl mx-auto">
+                <!-- HONDA -->
+                <button onclick="selectBrand('HONDA')" class="group relative overflow-hidden bg-white hover:bg-red-600 border-2 border-slate-200 hover:border-red-600 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer">
+                    <span class="w-14 h-14 rounded-2xl bg-red-50 group-hover:bg-white/20 text-red-600 group-hover:text-white flex items-center justify-center font-black text-2xl mb-4 transition-colors">
+                        H
+                    </span>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-800 group-hover:text-white transition-colors">
+                        HONDA
+                    </span>
+                    <span class="text-xs font-medium text-slate-400 group-hover:text-red-100 mt-2 transition-colors">
+                        4 Models Available &rarr;
+                    </span>
+                </button>
+
+                <!-- BAJAJ -->
+                <button onclick="selectBrand('BAJAJ')" class="group relative overflow-hidden bg-white hover:bg-blue-600 border-2 border-slate-200 hover:border-blue-600 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer">
+                    <span class="w-14 h-14 rounded-2xl bg-blue-50 group-hover:bg-white/20 text-blue-600 group-hover:text-white flex items-center justify-center font-black text-2xl mb-4 transition-colors">
+                        B
+                    </span>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-800 group-hover:text-white transition-colors">
+                        BAJAJ
+                    </span>
+                    <span class="text-xs font-medium text-slate-400 group-hover:text-blue-100 mt-2 transition-colors">
+                        7 Models Available &rarr;
+                    </span>
+                </button>
+
+                <!-- HERO -->
+                <button onclick="selectBrand('HERO')" class="group relative overflow-hidden bg-white hover:bg-rose-600 border-2 border-slate-200 hover:border-rose-600 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer">
+                    <span class="w-14 h-14 rounded-2xl bg-rose-50 group-hover:bg-white/20 text-rose-600 group-hover:text-white flex items-center justify-center font-black text-2xl mb-4 transition-colors">
+                        H
+                    </span>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-800 group-hover:text-white transition-colors">
+                        HERO
+                    </span>
+                    <span class="text-xs font-medium text-slate-400 group-hover:text-rose-100 mt-2 transition-colors">
+                        7 Models Available &rarr;
+                    </span>
+                </button>
+
+                <!-- YAMAHA -->
+                <button onclick="selectBrand('YAMAHA')" class="group relative overflow-hidden bg-white hover:bg-indigo-700 border-2 border-slate-200 hover:border-indigo-700 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-200 flex flex-col items-center justify-center text-center cursor-pointer">
+                    <span class="w-14 h-14 rounded-2xl bg-indigo-50 group-hover:bg-white/20 text-indigo-700 group-hover:text-white flex items-center justify-center font-black text-2xl mb-4 transition-colors">
+                        Y
+                    </span>
+                    <span class="text-2xl sm:text-3xl font-extrabold tracking-wider text-slate-800 group-hover:text-white transition-colors">
+                        YAMAHA
+                    </span>
+                    <span class="text-xs font-medium text-slate-400 group-hover:text-indigo-100 mt-2 transition-colors">
+                        8 Models Available &rarr;
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 2: BIKE MODELS LIST VIEW                             -->
+        <!-- ========================================================= -->
+        <section id="view-bikes" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-200">
+                <div>
+                    <button onclick="navigateToBrands()" class="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl transition-colors mb-2 cursor-pointer">
+                        &larr; Back to Brands
+                    </button>
+                    <h2 id="selected-brand-title" class="text-2xl sm:text-3xl font-extrabold text-slate-800">
+                        HONDA Models
+                    </h2>
+                </div>
+                <p class="text-sm text-slate-500">Click on a bike model to calculate installments</p>
+            </div>
+
+            <!-- Side-by-side / Grid Cards for Bikes -->
+            <div id="bikes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PAGE 3: LOAN CALCULATION VIEW (FIRST & SECOND METHOD)     -->
+        <!-- ========================================================= -->
+        <section id="view-calculator" class="hidden fade-in">
+            <!-- Top Navigation & Selected Bike Header -->
+            <div class="mb-6">
+                <button onclick="navigateToBikes()" class="inline-flex items-center text-sm font-semibold text-blue-600 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3.5 py-2 rounded-xl transition-colors mb-4 cursor-pointer">
+                    &larr; Back to Bikes
+                </button>
+
+                <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span id="calc-brand-badge" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 mb-1">
+                            BRAND
+                        </span>
+                        <h2 id="calc-bike-name" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                            Bike Model Name
+                        </h2>
+                    </div>
+                    <div class="sm:text-right bg-slate-50 sm:bg-transparent p-3 sm:p-0 rounded-xl border sm:border-0 border-slate-100">
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-400">Bike Price</span>
+                        <span id="calc-bike-price" class="text-xl sm:text-2xl font-extrabold text-blue-600">
+                            Rs. 0.00
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two Methods Side-by-Side Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+                <!-- ==================== FIRST METHOD PANEL ==================== -->
+                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                        <h3 class="text-xl font-extrabold text-slate-800">First Method</h3>
+                        <span class="w-3 h-3 rounded-full bg-blue-600"></span>
+                    </div>
+
+                    <!-- Down Payment Input & Process Button -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="dp-method-1" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Down Payment (Rs.)
+                            </label>
+                            <div class="flex gap-2">
+                                <input 
+                                    type="number" 
+                                    id="dp-method-1" 
+                                    placeholder="Enter Down Payment" 
+                                    min="0"
+                                    step="any"
+                                    onkeydown="if(event.key === 'Enter') processMethod(1)"
+                                    class="w-full px-4 py-3 text-lg font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
+                                >
+                                <button 
+                                    onclick="processMethod(1)" 
+                                    class="px-6 py-3 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white font-bold rounded-xl shadow-sm transition-all cursor-pointer shrink-0">
+                                    Process
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Green Checkmark / Red Cross Status Area (Directly under Down Payment) -->
+                        <div id="status-method-1" class="hidden flex items-center justify-center py-3">
+                            <!-- Checkmark or Cross SVG injected here -->
+                        </div>
+
+                        <!-- Monthly Installments (Warika) Display -->
+                        <div id="results-method-1" class="hidden pt-2 space-y-2.5 fade-in">
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">01 Year</span>
+                                <span id="m1-y1" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">02 Year</span>
+                                <span id="m1-y2" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">03 Year</span>
+                                <span id="m1-y3" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">04 Year</span>
+                                <span id="m1-y4" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SECOND METHOD PANEL ==================== -->
+                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
+                        <h3 class="text-xl font-extrabold text-slate-800">Second Method</h3>
+                        <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
+                    </div>
+
+                    <!-- Down Payment Input & Process Button -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="dp-method-2" class="block text-sm font-bold text-slate-700 mb-1.5">
+                                Down Payment (Rs.)
+                            </label>
+                            <div class="flex gap-2">
+                                <input 
+                                    type="number" 
+                                    id="dp-method-2" 
+                                    placeholder="Enter Down Payment" 
+                                    min="0"
+                                    step="any"
+                                    onkeydown="if(event.key === 'Enter') processMethod(2)"
+                                    class="w-full px-4 py-3 text-lg font-semibold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                >
+                                <button 
+                                    onclick="processMethod(2)" 
+                                    class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-sm transition-all cursor-pointer shrink-0">
+                                    Process
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Green Checkmark / Red Cross Status Area (Directly under Down Payment) -->
+                        <div id="status-method-2" class="hidden flex items-center justify-center py-3">
+                            <!-- Checkmark or Cross SVG injected here -->
+                        </div>
+
+                        <!-- Monthly Installments (Warika) Display -->
+                        <div id="results-method-2" class="hidden pt-2 space-y-2.5 fade-in">
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">01 Year</span>
+                                <span id="m2-y1" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">02 Year</span>
+                                <span id="m2-y2" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">03 Year</span>
+                                <span id="m2-y3" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-50 border border-slate-200/80 px-4 py-3 rounded-xl">
+                                <span class="font-bold text-slate-700">04 Year</span>
+                                <span id="m2-y4" class="text-lg font-extrabold text-slate-900">Rs. 0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+        Develop by Lahiru Bandara
+    </footer>
+
+    <!-- Application JavaScript Logic -->
+    <script>
+        /**
+         * Exact Dataset extracted from bike warika.xls
+         * - price: Base bike price displayed next to the bike model
+         * - amount1: First Method Excel total amount
+         * - amount2: Second Method Excel total amount
+         */
+        const BIKE_DATA = {
+            "HONDA": [
+                {"name": "Dio 110 Normal", "price": 690000, "amount1": 752051, "amount2": 737051},
+                {"name": "Dio 110 Digital", "price": 740000, "amount1": 803049, "amount2": 788049},
+                {"name": "Dio 125 Normal", "price": 790000, "amount1": 854048, "amount2": 839048},
+                {"name": "Dio Digital", "price": 840000, "amount1": 905046, "amount2": 890046}
+            ],
+            "BAJAJ": [
+                {"name": "Ct 100", "price": 599950, "amount1": 671561, "amount2": 656561},
+                {"name": "Discover 125", "price": 729950, "amount1": 803557, "amount2": 788557},
+                {"name": "Pulsar N160 Normal", "price": 894950, "amount1": 972850, "amount2": 957850},
+                {"name": "Pulsar N160 Premium", "price": 979950, "amount1": 1058348, "amount2": 1043348},
+                {"name": "Platina", "price": 639950, "amount1": 712359, "amount2": 697359},
+                {"name": "Pulsar NS125", "price": 795950, "amount1": 871473, "amount2": 856473},
+                {"name": "Pulsar NS200", "price": 1124950, "amount1": 1206643, "amount2": 1191643}
+            ],
+            "HERO": [
+                {"name": "Xoom 110", "price": 699900, "amount1": 777148, "amount2": 758145},
+                {"name": "Xoom 110 FI", "price": 720900, "amount1": 798568, "amount2": 780195},
+                {"name": "Xoom 110 Combat", "price": 724900, "amount1": 802648, "amount2": 784395},
+                {"name": "Xoom 125R", "price": 834900, "amount1": 914843, "amount2": 899890},
+                {"name": "HF DELUX", "price": 585400, "amount1": 660362, "amount2": 637924},
+                {"name": "Xtreme", "price": 784400, "amount1": 863336, "amount2": 846868},
+                {"name": "Hunk", "price": 917400, "amount1": 998991, "amount2": 986513}
+            ],
+            "YAMAHA": [
+                {"name": "Ray ZR 113", "price": 689900, "amount1": 764809, "amount2": 745506},
+                {"name": "Ray ZR 113 Street Rally", "price": 719900, "amount1": 795408, "amount2": 777005},
+                {"name": "Ray ZR 125", "price": 824900, "amount1": 902505, "amount2": 887252},
+                {"name": "Ray ZR 125Street Rally", "price": 854900, "amount1": 933102, "amount2": 918749},
+                {"name": "FZ Ver 2", "price": 1069900, "amount1": 1152396, "amount2": 1144493},
+                {"name": "FZ Ver 4 FI New", "price": 1229900, "amount1": 1315589, "amount2": 1312486},
+                {"name": "FZ Ver 4 FI Hybrid", "price": 1289900, "amount1": 1376787, "amount2": 1375484},
+                {"name": "MT 15", "price": 1479900, "amount1": 1570581, "amount2": 1574978}
+            ]
+        };
+
+        // Application State
+        let currentBrand = null;
+        let currentBike = null;
+        let toastTimeout = null;
+
+        // DOM References
+        const viewBrands = document.getElementById('view-brands');
+        const viewBikes = document.getElementById('view-bikes');
+        const viewCalculator = document.getElementById('view-calculator');
+        const breadcrumb = document.getElementById('breadcrumb');
+
+        /**
+         * Format number to Sri Lankan Rupees currency string (e.g. Rs. 690,000 or Rs. 24,512.35)
+         */
+        function formatCurrency(amount, showDecimals = true) {
+            if (isNaN(amount) || amount < 0) amount = 0;
+            const options = showDecimals 
+                ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } 
+                : { minimumFractionDigits: 0, maximumFractionDigits: 0 };
+            return 'Rs. ' + amount.toLocaleString('en-US', options);
+        }
+
+        /**
+         * Custom non-blocking toast notification (replaces alert)
+         */
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const msgEl = document.getElementById('toast-message');
+            msgEl.textContent = message;
+            container.classList.remove('hidden');
+            
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                container.classList.add('hidden');
+            }, 3000);
+        }
+
+        /**
+         * Navigate to Page 1: Brand Selection
+         */
+        function navigateToBrands() {
+            currentBrand = null;
+            currentBike = null;
+            viewBrands.classList.remove('hidden');
+            viewBikes.classList.add('hidden');
+            viewCalculator.classList.add('hidden');
+            breadcrumb.textContent = 'Step 1: Select Brand';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Select a Brand and render Page 2: Bike Models Grid
+         */
+        function selectBrand(brandName) {
+            currentBrand = brandName;
+            const bikes = BIKE_DATA[brandName] || [];
+            
+            document.getElementById('selected-brand-title').textContent = `${brandName} Bikes`;
+            breadcrumb.textContent = `${brandName} > Select Bike`;
+
+            const grid = document.getElementById('bikes-grid');
+            grid.innerHTML = '';
+
+            bikes.forEach((bike, index) => {
+                const card = document.createElement('button');
+                card.className = 'group bg-white hover:bg-blue-50/60 border-2 border-slate-200 hover:border-blue-500 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all duration-200 flex items-center justify-between text-left cursor-pointer';
+                card.onclick = () => selectBike(index);
+
+                card.innerHTML = `
+                    <div class="pr-4">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 group-hover:text-blue-600 transition-colors">${brandName}</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-slate-800 group-hover:text-blue-900 mt-0.5 transition-colors">${bike.name}</h3>
+                    </div>
+                    <div class="text-right shrink-0 bg-slate-100 group-hover:bg-blue-600 px-3.5 py-2 rounded-xl transition-colors">
+                        <span class="block text-[11px] font-medium text-slate-500 group-hover:text-blue-100">Price</span>
+                        <span class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-white">${formatCurrency(bike.price, false)}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            viewBrands.classList.add('hidden');
+            viewBikes.classList.remove('hidden');
+            viewCalculator.classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Navigate back to Page 2: Bike Models List
+         */
+        function navigateToBikes() {
+            if (currentBrand) {
+                selectBrand(currentBrand);
+            } else {
+                navigateToBrands();
+            }
+        }
+
+        /**
+         * Select a specific Bike and open Page 3: First Method & Second Method Calculator
+         */
+        function selectBike(bikeIndex) {
+            if (!currentBrand || !BIKE_DATA[currentBrand]) return;
+            currentBike = BIKE_DATA[currentBrand][bikeIndex];
+
+            // Populate Header Details
+            document.getElementById('calc-brand-badge').textContent = currentBrand;
+            document.getElementById('calc-bike-name').textContent = currentBike.name;
+            document.getElementById('calc-bike-price').textContent = formatCurrency(currentBike.price, false);
+            breadcrumb.textContent = `${currentBrand} > ${currentBike.name}`;
+
+            // Reset Method 1 and Method 2 inputs & outputs
+            resetMethodUI(1);
+            resetMethodUI(2);
+
+            viewBrands.classList.add('hidden');
+            viewBikes.classList.add('hidden');
+            viewCalculator.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * Clear inputs, status icons, and installment boxes when switching bikes
+         */
+        function resetMethodUI(methodNum) {
+            document.getElementById(`dp-method-${methodNum}`).value = '';
+            const statusEl = document.getElementById(`status-method-${methodNum}`);
+            statusEl.innerHTML = '';
+            statusEl.classList.add('hidden');
+            document.getElementById(`results-method-${methodNum}`).classList.add('hidden');
+        }
+
+        /**
+         * Calculate monthly reducing-balance EMI at 33% annual interest rate
+         * Formula: EMI = [P * r * (1 + r)^n] / [(1 + r)^n - 1]
+         * where r = 0.33 / 12, n = years * 12
+         */
+        function calculateMonthlyInstallment(principal, years) {
+            if (principal <= 0) return 0;
+            const annualRate = 0.33;
+            const monthlyRate = annualRate / 12;
+            const months = years * 12;
+            const factor = Math.pow(1 + monthlyRate, months);
+            return (principal * monthlyRate * factor) / (factor - 1);
+        }
+
+        /**
+         * Process First Method (methodNum = 1) or Second Method (methodNum = 2)
+         */
+        function processMethod(methodNum) {
+            if (!currentBike) return;
+
+            const inputEl = document.getElementById(`dp-method-${methodNum}`);
+            const rawVal = inputEl.value.trim();
+
+            if (rawVal === '' || isNaN(Number(rawVal)) || Number(rawVal) < 0) {
+                showToast('Please enter a valid Down Payment amount.');
+                inputEl.focus();
+                return;
+            }
+
+            const downPayment = parseFloat(rawVal);
+
+            // Get Excel amount for the respective method
+            const excelAmount = (methodNum === 1) ? currentBike.amount1 : currentBike.amount2;
+
+            // Step 1: Deduct down payment from Excel amount
+            const loanPrincipal = excelAmount - downPayment;
+
+            // Step 2: Calculate Ratio = ((Excel_Amount - Down_Payment) / Bike_Price) * 100
+            const ratio = (loanPrincipal / currentBike.price) * 100;
+
+            // Step 3: Check threshold (< 70 for First Method, < 75 for Second Method)
+            const threshold = (methodNum === 1) ? 70 : 75;
+            const isApproved = ratio < threshold;
+
+            // Render Green Checkmark (✔) or Red Cross (✖) directly under Down Payment
+            const statusEl = document.getElementById(`status-method-${methodNum}`);
+            statusEl.classList.remove('hidden');
+
+            if (isApproved) {
+                // Green Checkmark (Kola Hariya)
+                statusEl.innerHTML = `
+                    <div class="pop-in w-14 h-14 rounded-full bg-emerald-100 border-2 border-emerald-500 flex items-center justify-center shadow-sm">
+                        <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                `;
+            } else {
+                // Red Cross (Ratu Kathiraya)
+                statusEl.innerHTML = `
+                    <div class="pop-in w-14 h-14 rounded-full bg-red-100 border-2 border-red-500 flex items-center justify-center shadow-sm">
+                        <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" stroke-width="3.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </div>
+                `;
+            }
+
+            // Step 4: Calculate 01, 02, 03, and 04 Year Installments (Warika) at 33% rate
+            const y1 = calculateMonthlyInstallment(loanPrincipal, 1);
+            const y2 = calculateMonthlyInstallment(loanPrincipal, 2);
+            const y3 = calculateMonthlyInstallment(loanPrincipal, 3);
+            const y4 = calculateMonthlyInstallment(loanPrincipal, 4);
+
+            document.getElementById(`m${methodNum}-y1`).textContent = formatCurrency(y1, true);
+            document.getElementById(`m${methodNum}-y2`).textContent = formatCurrency(y2, true);
+            document.getElementById(`m${methodNum}-y3`).textContent = formatCurrency(y3, true);
+            document.getElementById(`m${methodNum}-y4`).textContent = formatCurrency(y4, true);
+
+            // Show installments block
+            const resultsEl = document.getElementById(`results-method-${methodNum}`);
+            resultsEl.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>

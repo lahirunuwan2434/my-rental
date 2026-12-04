@@ -193,8 +193,8 @@
                 </div>
             </div>
 
-            <!-- Two Methods Side-by-Side Grid -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Methods Grid -->
+            <div id="methods-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 <!-- ==================== FIRST METHOD PANEL ==================== -->
                 <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
@@ -255,7 +255,7 @@
                 </div>
 
                 <!-- ==================== SECOND METHOD PANEL ==================== -->
-                <div class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
+                <div id="panel-method-2" class="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm flex flex-col">
                     <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
                         <h3 class="text-xl font-extrabold text-slate-800">Second Method</h3>
                         <span class="w-3 h-3 rounded-full bg-emerald-600"></span>
@@ -329,6 +329,8 @@
          * - price: Base bike price displayed next to the bike model
          * - amount1: First Method Excel total amount
          * - amount2: Second Method Excel total amount
+         * - hideMethod2: true for models where Second Method should be removed
+         * - customRuleUnder60: true for Pulsar NS125 & Pulsar NS200 (< 60 = ✔, >= 60 = ✖)
          */
         const BIKE_DATA = {
             "HONDA": [
@@ -343,16 +345,16 @@
                 {"name": "Pulsar N160 Normal", "price": 894950, "amount1": 972850, "amount2": 957850},
                 {"name": "Pulsar N160 Premium", "price": 979950, "amount1": 1058348, "amount2": 1043348},
                 {"name": "Platina", "price": 639950, "amount1": 712359, "amount2": 697359},
-                {"name": "Pulsar NS125", "price": 795950, "amount1": 871473, "amount2": 856473},
-                {"name": "Pulsar NS200", "price": 1124950, "amount1": 1206643, "amount2": 1191643}
+                {"name": "Pulsar NS125", "price": 795950, "amount1": 871473, "amount2": 856473, "hideMethod2": true, "customRuleUnder60": true},
+                {"name": "Pulsar NS200", "price": 1124950, "amount1": 1206643, "amount2": 1191643, "hideMethod2": true, "customRuleUnder60": true}
             ],
             "HERO": [
                 {"name": "Xoom 110", "price": 699900, "amount1": 777148, "amount2": 758145},
                 {"name": "Xoom 110 FI", "price": 720900, "amount1": 798568, "amount2": 780195},
                 {"name": "Xoom 110 Combat", "price": 724900, "amount1": 802648, "amount2": 784395},
                 {"name": "Xoom 125R", "price": 834900, "amount1": 914843, "amount2": 899890},
-                {"name": "HF DELUX", "price": 585400, "amount1": 660362, "amount2": 637924},
-                {"name": "Xtreme", "price": 784400, "amount1": 863336, "amount2": 846868},
+                {"name": "HF DELUX", "price": 585400, "amount1": 660362, "amount2": 637924, "hideMethod2": true},
+                {"name": "Xtreme", "price": 784400, "amount1": 863336, "amount2": 846868, "hideMethod2": true},
                 {"name": "Hunk", "price": 917400, "amount1": 998991, "amount2": 986513}
             ],
             "YAMAHA": [
@@ -363,7 +365,7 @@
                 {"name": "FZ Ver 2", "price": 1069900, "amount1": 1152396, "amount2": 1144493},
                 {"name": "FZ Ver 4 FI New", "price": 1229900, "amount1": 1315589, "amount2": 1312486},
                 {"name": "FZ Ver 4 FI Hybrid", "price": 1289900, "amount1": 1376787, "amount2": 1375484},
-                {"name": "MT 15", "price": 1479900, "amount1": 1570581, "amount2": 1574978}
+                {"name": "MT 15", "price": 1479900, "amount1": 1570581, "amount2": 1574978, "hideMethod2": true}
             ]
         };
 
@@ -466,7 +468,7 @@
         }
 
         /**
-         * Select a specific Bike and open Page 3: First Method & Second Method Calculator
+         * Select a specific Bike and open Page 3: Calculator
          */
         function selectBike(bikeIndex) {
             if (!currentBrand || !BIKE_DATA[currentBrand]) return;
@@ -477,6 +479,20 @@
             document.getElementById('calc-bike-name').textContent = currentBike.name;
             document.getElementById('calc-bike-price').textContent = formatCurrency(currentBike.price, false);
             breadcrumb.textContent = `${currentBrand} > ${currentBike.name}`;
+
+            // Show or Hide Second Method based on the bike model
+            const panelMethod2 = document.getElementById('panel-method-2');
+            const methodsGrid = document.getElementById('methods-grid');
+
+            if (currentBike.hideMethod2) {
+                panelMethod2.classList.add('hidden');
+                methodsGrid.classList.remove('lg:grid-cols-2');
+                methodsGrid.classList.add('max-w-xl', 'mx-auto');
+            } else {
+                panelMethod2.classList.remove('hidden');
+                methodsGrid.classList.add('lg:grid-cols-2');
+                methodsGrid.classList.remove('max-w-xl', 'mx-auto');
+            }
 
             // Reset Method 1 and Method 2 inputs & outputs
             resetMethodUI(1);
@@ -533,15 +549,22 @@
             // Get Excel amount for the respective method
             const excelAmount = (methodNum === 1) ? currentBike.amount1 : currentBike.amount2;
 
-            // Step 1: Deduct down payment from Excel amount
+            // Step 1: Deduct down payment from Excel amount to get warika principal
             const loanPrincipal = excelAmount - downPayment;
 
-            // Step 2: Calculate Ratio = ((Excel_Amount - Down_Payment) / Bike_Price) * 100
+            // Step 2: Calculate Ratio = ((Amount - Down_Payment) / Bike_Price) * 100
             const ratio = (loanPrincipal / currentBike.price) * 100;
 
-            // Step 3: Check threshold (< 70 for First Method, < 75 for Second Method)
-            const threshold = (methodNum === 1) ? 70 : 75;
-            const isApproved = ratio < threshold;
+            // Step 3: Check eligibility rule
+            let isApproved = false;
+            if (currentBike.customRuleUnder60 && methodNum === 1) {
+                // Pulsar NS125 & Pulsar NS200: < 60 -> Checkmark (✔), >= 60 -> Cross (✖)
+                isApproved = ratio < 60;
+            } else {
+                // Default Rule: < 70 for First Method, < 75 for Second Method
+                const threshold = (methodNum === 1) ? 70 : 75;
+                isApproved = ratio < threshold;
+            }
 
             // Render Green Checkmark (✔) or Red Cross (✖) directly under Down Payment
             const statusEl = document.getElementById(`status-method-${methodNum}`);

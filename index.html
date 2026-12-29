@@ -130,7 +130,8 @@
         { name: "Xoom 110 Combat", price: 699900, t1: 77748, t2: 58745 },
         { name: "Xoom 125R", price: 809900, t1: 79943, t2: 64240 },
         { name: "HF DELUX", price: 560400, t1: 74962, t2: 51774 },
-        { name: "Hunk", price: 892400, t1: 78936, t2: 68363 }
+        { name: "Hunk", price: 892400, t1: 78936, t2: 68363 },
+        { name: "Xtream 125", price: 759400, t1: 78936, t2: null, t1Only: true }
       ],
       YAMAHA: [
         { name: "Ray ZR 113", price: 689900, t1: 74909, t2: 55606 },
@@ -486,26 +487,32 @@
           return;
         }
 
-        // Render both method cards (1st Method: <= 70%, 2nd Method: <= 75%)
+        // Render 1st method card (and 2nd method card unless t1Only)
         const card1HTML = buildMethodCard({
           title: "1st Method - Special Downpayment",
           limitPct: 70,
           bikePrice: bike.price,
           downPayment,
           totalDeduction: bike.t1,
-          isAvailable: bike.t1 !== null
+          isAvailable: bike.t1 !== null,
+          below60OnlyTenures: Boolean(bike.t1Only)
         });
 
-        const card2HTML = buildMethodCard({
-          title: "02nd Method - Normal Process",
-          limitPct: 75,
-          bikePrice: bike.price,
-          downPayment,
-          totalDeduction: bike.t2,
-          isAvailable: bike.t2 !== null
-        });
-
-        resultsContainer.innerHTML = card1HTML + card2HTML;
+        if (bike.t1Only) {
+          resultsContainer.className = "grid grid-cols-1 gap-5";
+          resultsContainer.innerHTML = card1HTML;
+        } else {
+          resultsContainer.className = "grid grid-cols-1 lg:grid-cols-2 gap-5";
+          const card2HTML = buildMethodCard({
+            title: "02nd Method - Normal Process",
+            limitPct: 75,
+            bikePrice: bike.price,
+            downPayment,
+            totalDeduction: bike.t2,
+            isAvailable: bike.t2 !== null
+          });
+          resultsContainer.innerHTML = card1HTML + card2HTML;
+        }
         resultsContainer.classList.remove("hidden");
         resultsContainer.classList.add("fade-in");
       });
@@ -519,7 +526,7 @@
     /**
      * Build HTML for a single Method Result Card (1st or 2nd Method)
      */
-    function buildMethodCard({ title, limitPct, bikePrice, downPayment, totalDeduction, isAvailable }) {
+    function buildMethodCard({ title, limitPct, bikePrice, downPayment, totalDeduction, isAvailable, below60OnlyTenures = false }) {
       if (!isAvailable) {
         return `
           <article class="rounded-2xl bg-slate-900/90 border border-slate-800 p-5 sm:p-6 flex flex-col justify-between">
@@ -543,6 +550,7 @@
       const loanAmount = Math.max(0, rawLoanAmount);
       const ltvRatio = (rawLoanAmount / bikePrice) * 100;
       const isApproved = downPayment >= totalDeduction && ltvRatio <= limitPct;
+      const showTenures = isApproved && (!below60OnlyTenures || ltvRatio < 60);
 
       const statusBadge = isApproved
         ? `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
@@ -562,7 +570,7 @@
             ${statusBadge}
           </div>
 
-          ${isApproved ? `
+          ${showTenures ? `
             <!-- Monthly Installments Table -->
             <div class="mt-5">
               <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">
@@ -592,6 +600,10 @@
                 </table>
               </div>
             </div>
+          ` : isApproved ? `
+            <div class="mt-6 p-6 rounded-xl bg-amber-500/10 border border-amber-500/25 text-center">
+              <p class="text-sm font-semibold text-amber-200">Installments shown only when LTV is below 60%</p>
+            </div>
           ` : `
             <div class="mt-6 p-6 rounded-xl bg-rose-500/10 border border-rose-500/25 text-center">
               <p class="text-base font-bold text-rose-300">Not eligible</p>
@@ -609,3 +621,4 @@
   </script>
 </body>
 </html>
+```[cite: 2]

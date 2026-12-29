@@ -486,10 +486,10 @@
           return;
         }
 
-        // Render both method cards
+        // Render both method cards (1st Method: <= 70%, 2nd Method: <= 75%)
         const card1HTML = buildMethodCard({
           title: "1st Method - Special Downpayment",
-          limitPct: 75,
+          limitPct: 70,
           bikePrice: bike.price,
           downPayment,
           totalDeduction: bike.t1,
@@ -498,7 +498,7 @@
 
         const card2HTML = buildMethodCard({
           title: "02nd Method - Normal Process",
-          limitPct: 70,
+          limitPct: 75,
           bikePrice: bike.price,
           downPayment,
           totalDeduction: bike.t2,
